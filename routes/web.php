@@ -21,3 +21,8 @@ Route::middleware('auth')->prefix('forum')->name('forum.')->group(function () {
 });
 
 Route::middleware('auth')->get('/forum/signalements', \App\Livewire\ReportList::class)->name('forum.reports');
+
+Route::middleware('auth')->prefix('forum/admin')->name('forum.admin.')->group(function () {
+    Route::get('/modules', \App\Livewire\AdminModules::class)->name('modules');
+    Route::get('/utilisateurs', \App\Livewire\AdminUsers::class)->name('users');
+});

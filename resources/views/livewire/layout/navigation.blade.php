@@ -44,6 +44,19 @@ new class extends Component
                 @endcan
 
 
+                @can('create', \App\Models\Module::class)
+                 <x-nav-link :href="route('forum.admin.modules')" :active="request()->routeIs('forum.admin.modules')" wire:navigate>
+                Modules
+                </x-nav-link>
+                @endcan
+
+
+                @can('viewAny', \App\Models\User::class)
+                <x-nav-link :href="route('forum.admin.users')" :active="request()->routeIs('forum.admin.users')" wire:navigate>
+                Utilisateurs
+                 </x-nav-link>
+                @endcan
+
 
                 </div>
             </div>
