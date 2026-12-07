@@ -1,0 +1,696 @@
+
+===== FILE: resources/views/welcome.blade.php =====
+{{--
+    Landing page: Educational Forum
+    - The __() keys are translated in lang/fr.json: do not rename them.
+    - If styles look missing (white buttons, wrong colors): stop `npm run dev` (Ctrl+C),
+      then start it again (or run `npm run build`) so Tailwind regenerates its classes.
+--}}
+@php
+    // Shared button styles (kept as full class names so Tailwind can detect them)
+    $btn = 'inline-flex items-center justify-center rounded-xl font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900';
+    $primary = 'bg-indigo-600 text-white shadow-md hover:-translate-y-0.5 hover:bg-indigo-500 hover:shadow-lg';
+    $secondary = 'border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700';
+    $sizeSm = 'px-4 py-2 text-sm';
+    $sizeLg = 'px-6 py-3 text-base';
+
+    // Heroicons (outline, 24x24)
+    $features = [
+        [
+            __('Questions by module'),
+            __('Post your question in the right module and get answers from other students.'),
+            'M12 6.042A8.967 8.967 0 0 0 6 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0 1 6 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 0 1 6-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0 0 18 18a8.967 8.967 0 0 0-6 2.292m0-14.25v14.25',
+        ],
+        [
+            __('Votes and best answer'),
+            __('Vote for useful answers. The best answer is highlighted.'),
+            'M11.48 3.499a.562.562 0 0 1 1.04 0l2.125 5.111a.563.563 0 0 0 .475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 0 0-.182.557l1.285 5.385a.562.562 0 0 1-.84.61l-4.725-2.885a.562.562 0 0 0-.586 0L6.982 20.54a.562.562 0 0 1-.84-.61l1.285-5.386a.562.562 0 0 0-.182-.557l-4.204-3.602a.562.562 0 0 1 .321-.988l5.518-.442a.563.563 0 0 0 .475-.345L11.48 3.5Z',
+        ],
+        [
+            __('Notifications'),
+            __('Follow a topic and get notified when someone replies.'),
+            'M14.857 17.082a23.848 23.848 0 0 0 5.454-1.31A8.967 8.967 0 0 1 18 9.75V9A6 6 0 0 0 6 9v.75a8.967 8.967 0 0 1-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 0 1-5.714 0m5.714 0a3 3 0 1 1-5.714 0',
+        ],
+        [
+            __('Full-text search'),
+            __('Find a topic quickly by typing a few words.'),
+            'm21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z',
+        ],
+        [
+            __('Moderation'),
+            __('Teachers handle reports and can hide or lock topics.'),
+            'M9 12.75 11.25 15 15 9.75m-3-7.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285Z',
+        ],
+        [
+            __('Three roles'),
+            __('Student, teacher (moderator) and administrator.'),
+            'M15 19.128a9.38 9.38 0 0 0 2.625.372 9.337 9.337 0 0 0 4.121-.952 4.125 4.125 0 0 0-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 0 1 8.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0 1 11.964-3.07M12 6.375a3.375 3.375 0 1 1-6.75 0 3.375 3.375 0 0 1 6.75 0Zm8.25 2.25a2.625 2.625 0 1 1-5.25 0 2.625 2.625 0 0 1 5.25 0Z',
+        ],
+    ];
+
+    $logoIcon = 'M4.26 10.147a60.438 60.438 0 0 0-.491 6.347A48.62 48.62 0 0 1 12 20.904a48.62 48.62 0 0 1 8.232-4.41 60.46 60.46 0 0 0-.491-6.347m-15.482 0a50.636 50.636 0 0 0-2.658-.813A59.906 59.906 0 0 1 12 3.493a59.903 59.903 0 0 1 10.399 5.84c-.896.248-1.783.52-2.658.814m-15.482 0A50.717 50.717 0 0 1 12 13.489a50.702 50.702 0 0 1 7.74-3.342M6.75 15a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5Zm0 0v-3.675A55.378 55.378 0 0 1 12 8.443m-7.007 11.55A5.981 5.981 0 0 0 6.75 15.75v-1.5';
+@endphp
+<!DOCTYPE html>
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="scroll-smooth">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <title>{{ __('Educational Forum') }}</title>
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+</head>
+<body class="min-h-screen bg-slate-50 font-sans text-slate-600 antialiased dark:bg-slate-900 dark:text-slate-300">
+
+    {{-- Navbar --}}
+    <header class="sticky top-0 z-50 border-b border-slate-200 bg-white/80 backdrop-blur dark:border-slate-700 dark:bg-slate-900/80">
+        <div class="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+
+            <a href="{{ url('/') }}" class="flex min-w-0 items-center gap-2.5 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">
+                <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white shadow-sm">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="h-5 w-5" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="{{ $logoIcon }}" />
+                    </svg>
+                </span>
+                <span class="truncate text-base font-bold tracking-tight text-slate-900 dark:text-slate-100 sm:text-lg">
+                    {{ __('Educational Forum') }}
+                </span>
+            </a>
+
+            <nav class="flex shrink-0 items-center gap-2" aria-label="Main">
+                @auth
+                    <a href="{{ route('dashboard') }}" class="{{ $btn }} {{ $secondary }} {{ $sizeSm }}">
+                        {{ __('Dashboard') }}
+                    </a>
+                    <a href="{{ route('forum.index') }}" class="{{ $btn }} {{ $primary }} {{ $sizeSm }}">
+                        {{ __('Open the forum') }}
+                    </a>
+                @endauth
+
+                @guest
+                    <a href="{{ route('login') }}" class="{{ $btn }} {{ $secondary }} {{ $sizeSm }}">
+                        {{ __('Log in') }}
+                    </a>
+                    <a href="{{ route('register') }}" class="{{ $btn }} {{ $primary }} {{ $sizeSm }}">
+                        {{ __('Register') }}
+                    </a>
+                @endguest
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        {{-- Hero --}}
+        <section class="relative overflow-hidden bg-gradient-to-b from-indigo-50 via-white to-slate-50 dark:from-indigo-950/50 dark:via-slate-900 dark:to-slate-900">
+            <div class="pointer-events-none absolute -top-24 left-1/2 h-72 w-72 -translate-x-1/2 rounded-full bg-violet-300/30 blur-3xl dark:bg-violet-500/20" aria-hidden="true"></div>
+
+            <div class="relative mx-auto max-w-6xl px-4 py-20 sm:px-6 md:py-28 lg:px-8">
+                <div class="mx-auto max-w-3xl text-center">
+
+                    <span class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white shadow-lg">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="h-7 w-7" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="{{ $logoIcon }}" />
+                        </svg>
+                    </span>
+
+                    <h1 class="mt-8 text-4xl font-extrabold tracking-tight text-slate-900 dark:text-slate-100 md:text-6xl">
+                        {{ __('Educational Forum') }}
+                    </h1>
+
+                    <p class="mx-auto mt-6 max-w-2xl text-lg leading-8 text-slate-600 dark:text-slate-300 md:text-xl">
+                        {{ __('A help space between students, supervised by teachers.') }}
+                    </p>
+
+                    <div class="mt-10 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center">
+                        @auth
+                            <a href="{{ route('forum.index') }}" class="{{ $btn }} {{ $primary }} {{ $sizeLg }}">
+                                {{ __('Open the forum') }}
+                            </a>
+                            <a href="{{ route('dashboard') }}" class="{{ $btn }} {{ $secondary }} {{ $sizeLg }}">
+                                {{ __('Dashboard') }}
+                            </a>
+                        @endauth
+
+                        @guest
+                            <a href="{{ route('register') }}" class="{{ $btn }} {{ $primary }} {{ $sizeLg }}">
+                                {{ __('Register') }}
+                            </a>
+                            <a href="{{ route('login') }}" class="{{ $btn }} {{ $secondary }} {{ $sizeLg }}">
+                                {{ __('Log in') }}
+                            </a>
+                        @endguest
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        {{-- Features --}}
+        <section class="mx-auto max-w-6xl px-4 pb-20 sm:px-6 md:pb-28 lg:px-8">
+            <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                @foreach ($features as [$title, $text, $icon])
+                    <article class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:border-indigo-200 hover:shadow-md dark:border-slate-700 dark:bg-slate-800 dark:hover:border-indigo-500/50">
+                        <span class="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 dark:bg-indigo-500/10 dark:text-indigo-400">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="h-6 w-6" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="{{ $icon }}" />
+                            </svg>
+                        </span>
+
+                        <h2 class="mt-5 text-lg font-semibold tracking-tight text-slate-900 dark:text-slate-100">
+                            {{ $title }}
+                        </h2>
+
+                        <p class="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">
+                            {{ $text }}
+                        </p>
+                    </article>
+                @endforeach
+            </div>
+        </section>
+    </main>
+
+    {{-- Footer --}}
+    <footer class="border-t border-slate-200 py-8 text-center text-sm text-slate-500 dark:border-slate-700 dark:text-slate-400">
+        <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+            &copy; {{ date('Y') }} {{ __('Educational Forum') }}
+        </div>
+    </footer>
+
+</body>
+</html>
+===== FILE: resources/views/livewire/admin-modules.blade.php =====
+<div class="py-8">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+
+        <h1 class="text-2xl font-semibold text-gray-900 dark:text-gray-100">Gestion des modules</h1>
+
+        <form wire:submit="addModule" class="bg-white dark:bg-gray-800 shadow-sm rounded-lg p-6 space-y-3">
+            <h2 class="text-lg font-medium text-gray-900 dark:text-gray-100">Nouveau module</h2>
+
+            <div>
+                <input type="text" wire:model="name" placeholder="Nom du module"
+                       class="w-full rounded-md border-gray-300 shadow-sm dark:bg-gray-900 dark:text-gray-100 dark:border-gray-700">
+                @error('name') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
+            </div>
+
+            <div>
+                <input type="text" wire:model="description" placeholder="Description (facultatif)"
+                       class="w-full rounded-md border-gray-300 shadow-sm dark:bg-gray-900 dark:text-gray-100 dark:border-gray-700">
+                @error('description') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
+            </div>
+
+            <button type="submit" class="px-4 py-2 bg-indigo-600 text-white text-sm rounded-md hover:bg-indigo-500">
+                Ajouter
+            </button>
+        </form>
+
+        @error('remove')
+            <div class="p-3 rounded-md bg-red-50 text-red-800 text-sm">{{ $message }}</div>
+        @enderror
+
+        <div class="bg-white dark:bg-gray-800 shadow-sm rounded-lg divide-y divide-gray-200 dark:divide-gray-700">
+            @forelse ($modules as $module)
+                <div wire:key="module-{{ $module->id }}" class="p-4">
+                    @if ($editingId === $module->id)
+                        <form wire:submit="saveEdit" class="space-y-2">
+                            <input type="text" wire:model="editName"
+                                   class="w-full rounded-md border-gray-300 shadow-sm dark:bg-gray-900 dark:text-gray-100 dark:border-gray-700">
+                            @error('editName') <p class="text-sm text-red-600">{{ $message }}</p> @enderror
+
+                            <input type="text" wire:model="editDescription" placeholder="Description (facultatif)"
+                                   class="w-full rounded-md border-gray-300 shadow-sm dark:bg-gray-900 dark:text-gray-100 dark:border-gray-700">
+                            @error('editDescription') <p class="text-sm text-red-600">{{ $message }}</p> @enderror
+
+                            <div class="flex gap-2">
+                                <button type="submit" class="px-3 py-1.5 text-sm rounded-md bg-indigo-600 text-white hover:bg-indigo-500">
+                                    Enregistrer
+                                </button>
+                                <button type="button" wire:click="cancelEdit"
+                                        class="px-3 py-1.5 text-sm rounded-md border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200">
+                                    Annuler
+                                </button>
+                            </div>
+                        </form>
+                    @else
+                        <div class="flex items-center justify-between gap-4">
+                            <div>
+                                <p class="font-medium text-gray-900 dark:text-gray-100">{{ $module->name }}</p>
+                                <p class="text-sm text-gray-500 dark:text-gray-400">
+                                    {{ $module->description }} {{ $module->description ? '·' : '' }} {{ $module->threads_count }} sujet(s)
+                                </p>
+                            </div>
+                            <div class="flex gap-2">
+                                <button type="button" wire:click="startEdit({{ $module->id }})"
+                                        class="px-3 py-1.5 text-sm rounded-md border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700">
+                                    Modifier
+                                </button>
+                                <button type="button" wire:click="removeModule({{ $module->id }})"
+                                        wire:confirm="Supprimer ce module ?"
+                                        class="px-3 py-1.5 text-sm rounded-md border border-red-300 text-red-700 hover:bg-red-50">
+                                    Supprimer
+                                </button>
+                            </div>
+                        </div>
+                    @endif
+                </div>
+            @empty
+                <p class="p-6 text-center text-gray-500 dark:text-gray-400">Aucun module.</p>
+            @endforelse
+        </div>
+    </div>
+</div>
+
+===== FILE: resources/views/livewire/admin-users.blade.php =====
+<div class="py-8">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
+
+        <h1 class="text-2xl font-semibold text-gray-900 dark:text-gray-100">Gestion des utilisateurs</h1>
+
+        @if ($notice)
+            <div class="p-3 rounded-md bg-green-50 text-green-800 text-sm">{{ $notice }}</div>
+        @endif
+
+        <input type="search" wire:model.live.debounce.400ms="search" placeholder="Rechercher par nom ou e-mail..."
+               class="w-full rounded-md border-gray-300 shadow-sm dark:bg-gray-900 dark:text-gray-100 dark:border-gray-700">
+
+        <div class="bg-white dark:bg-gray-800 shadow-sm rounded-lg overflow-x-auto">
+            <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
+                <thead>
+                    <tr class="text-left text-xs uppercase text-gray-500 dark:text-gray-400">
+                        <th class="px-4 py-3">Nom</th>
+                        <th class="px-4 py-3">E-mail</th>
+                        <th class="px-4 py-3">Rôle</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-200 dark:divide-gray-700 text-sm text-gray-800 dark:text-gray-200">
+                    @foreach ($users as $user)
+                        <tr wire:key="user-{{ $user->id }}">
+                            <td class="px-4 py-3">{{ $user->name }}</td>
+                            <td class="px-4 py-3">{{ $user->email }}</td>
+                            <td class="px-4 py-3">
+                                <select wire:change="changeRole({{ $user->id }}, $event.target.value)"
+                                        @cannot('updateRole', $user) disabled @endcannot
+                                        class="rounded-md border-gray-300 shadow-sm text-sm dark:bg-gray-900 dark:text-gray-100 dark:border-gray-700">
+                                    @foreach ($roles as $role)
+                                        <option value="{{ $role->value }}" @selected($user->role === $role)>
+                                            {{ $role->label() }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                                @cannot('updateRole', $user)
+                                    <span class="ms-2 text-xs text-gray-500 dark:text-gray-400">(vous)</span>
+                                @endcannot
+                            </td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+
+        {{ $users->links() }}
+    </div>
+</div>
+
+===== FILE: resources/views/livewire/notification-bell.blade.php =====
+<div wire:poll.30s class="relative me-3" x-data="{ open: false }" @click.outside="open = false">
+    <button type="button" @click="open = !open" aria-label="Notifications"
+            class="relative p-2 text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+            <path stroke-linecap="round" stroke-linejoin="round"
+                  d="M14.857 17.082a23.848 23.848 0 0 0 5.454-1.31A8.967 8.967 0 0 1 18 9.75V9A6 6 0 0 0 6 9v.75a8.967 8.967 0 0 1-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 0 1-5.714 0m5.714 0a3 3 0 1 1-5.714 0" />
+        </svg>
+
+        @if ($count > 0)
+            <span class="absolute top-0 right-0 inline-flex items-center justify-center px-1.5 py-0.5 text-xs font-bold leading-none text-white bg-red-600 rounded-full">
+                {{ $count }}
+            </span>
+        @endif
+    </button>
+
+    <div x-show="open" style="display: none;"
+         class="absolute right-0 mt-2 w-72 max-w-[90vw] sm:w-80 bg-white dark:bg-gray-800 rounded-md shadow-lg ring-1 ring-black ring-opacity-5 z-50">
+        <div class="flex items-center justify-between px-4 py-2 border-b border-gray-200 dark:border-gray-700">
+            <span class="text-sm font-medium text-gray-900 dark:text-gray-100">Notifications</span>
+            @if ($count > 0)
+                <button type="button" wire:click="markAllAsRead" class="text-xs text-indigo-600 hover:underline">
+                    Tout marquer comme lu
+                </button>
+            @endif
+        </div>
+
+        <div class="max-h-80 overflow-y-auto divide-y divide-gray-200 dark:divide-gray-700">
+            @forelse ($notifications as $notification)
+                <button type="button" wire:key="notif-{{ $notification->id }}"
+                        wire:click="openNotification('{{ $notification->id }}')"
+                        class="block w-full text-left px-4 py-3 hover:bg-gray-50 dark:hover:bg-gray-700/50">
+                    <p class="text-sm text-gray-800 dark:text-gray-200">
+                        <span class="font-medium">{{ $notification->data['replier_name'] }}</span>
+                        a répondu au sujet « {{ $notification->data['thread_title'] }} »
+                    </p>
+                    <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                        {{ $notification->created_at->diffForHumans() }}
+                    </p>
+                </button>
+            @empty
+                <p class="px-4 py-6 text-center text-sm text-gray-500 dark:text-gray-400">
+                    No new notifications.
+                </p>
+            @endforelse
+        </div>
+    </div>
+</div>
+
+===== FILE: resources/views/livewire/report-list.blade.php =====
+<div class="py-8">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
+
+        <h1 class="text-2xl font-semibold text-gray-900 dark:text-gray-100">Signalements à traiter</h1>
+
+        <div class="bg-white dark:bg-gray-800 shadow-sm rounded-lg divide-y divide-gray-200 dark:divide-gray-700">
+            @forelse ($reports as $report)
+                <div wire:key="report-{{ $report->id }}" class="p-4 space-y-2">
+                    <div class="flex flex-wrap items-center gap-2 text-xs text-gray-500 dark:text-gray-400">
+                        <span>{{ $report->thread->module->name }}</span>
+                        <span class="px-2 py-0.5 rounded-full
+                            {{ $report->thread->isHidden() ? 'bg-red-100 text-red-800' : ($report->thread->isLocked() ? 'bg-yellow-100 text-yellow-800' : 'bg-green-100 text-green-800') }}">
+                            {{ $report->thread->status->label() }}
+                        </span>
+                    </div>
+
+                    <a href="{{ route('forum.threads.show', $report->thread) }}" wire:navigate
+                       class="block font-medium text-indigo-600 hover:underline">
+                        {{ $report->thread->title }}
+                    </a>
+
+                    <p class="whitespace-pre-line text-sm text-gray-800 dark:text-gray-200">{{ $report->reason }}</p>
+
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-xs text-gray-500 dark:text-gray-400">
+                            Signalé par {{ $report->reporter->name }} · {{ $report->created_at->diffForHumans() }}
+                        </span>
+                        <button type="button" wire:click="resolve({{ $report->id }})"
+                                class="px-3 py-1.5 text-sm rounded-md bg-indigo-600 text-white hover:bg-indigo-500">
+                            Marquer comme traité
+                        </button>
+                    </div>
+                </div>
+            @empty
+                <p class="p-6 text-center text-gray-500 dark:text-gray-400">Aucun signalement en attente.</p>
+            @endforelse
+        </div>
+
+        {{ $reports->links() }}
+    </div>
+</div>
+
+===== FILE: resources/views/livewire/thread-create.blade.php =====
+<div class="py-8">
+    <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+        <form wire:submit="save" class="bg-white dark:bg-gray-800 shadow-sm rounded-lg p-6 space-y-4">
+            <h1 class="text-xl font-semibold text-gray-900 dark:text-gray-100">Nouveau sujet</h1>
+
+            <div>
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Module</label>
+                <select wire:model="moduleId"
+                        class="mt-1 w-full rounded-md border-gray-300 shadow-sm dark:bg-gray-900 dark:text-gray-100 dark:border-gray-700">
+                    <option value="">Choisir un module</option>
+                    @foreach ($modules as $m)
+                        <option value="{{ $m->id }}">{{ $m->name }}</option>
+                    @endforeach
+                </select>
+                @error('moduleId') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Titre</label>
+                <input type="text" wire:model="title"
+                       class="mt-1 w-full rounded-md border-gray-300 shadow-sm dark:bg-gray-900 dark:text-gray-100 dark:border-gray-700">
+                @error('title') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Votre question</label>
+                <textarea wire:model="body" rows="6"
+                          class="mt-1 w-full rounded-md border-gray-300 shadow-sm dark:bg-gray-900 dark:text-gray-100 dark:border-gray-700"></textarea>
+                @error('body') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                    Étiquettes (séparées par des virgules, 5 au maximum)
+                </label>
+                <input type="text" wire:model="tagsText" placeholder="cours, exercice"
+                       class="mt-1 w-full rounded-md border-gray-300 shadow-sm dark:bg-gray-900 dark:text-gray-100 dark:border-gray-700">
+                @error('tagsText') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
+            </div>
+
+            <div class="flex items-center gap-3">
+                <button type="submit" class="px-4 py-2 bg-indigo-600 text-white text-sm rounded-md hover:bg-indigo-500">
+                    Publier
+                </button>
+                <a href="{{ route('forum.index') }}" wire:navigate class="text-sm text-gray-600 dark:text-gray-400 hover:underline">
+                    Annuler
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+===== FILE: resources/views/livewire/thread-list.blade.php =====
+<div class="py-8">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
+
+        <div class="flex items-center justify-between">
+            <h1 class="text-2xl font-semibold text-gray-900 dark:text-gray-100">Forum pédagogique</h1>
+            <a href="{{ route('forum.threads.create') }}" wire:navigate
+               class="px-4 py-2 bg-indigo-600 text-white text-sm rounded-md hover:bg-indigo-500">
+                Nouveau sujet
+            </a>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-3">
+            <input type="search" wire:model.live.debounce.400ms="search"
+                   placeholder="Rechercher dans les sujets..."
+                   class="flex-1 rounded-md border-gray-300 shadow-sm dark:bg-gray-900 dark:text-gray-100 dark:border-gray-700">
+
+            <select wire:model.live="module"
+                    class="rounded-md border-gray-300 shadow-sm dark:bg-gray-900 dark:text-gray-100 dark:border-gray-700">
+                <option value="">Tous les modules</option>
+                @foreach ($modules as $m)
+                    <option value="{{ $m->id }}">{{ $m->name }}</option>
+                @endforeach
+            </select>
+        </div>
+
+        <div class="bg-white dark:bg-gray-800 shadow-sm rounded-lg divide-y divide-gray-200 dark:divide-gray-700">
+            @forelse ($threads as $thread)
+                <a href="{{ route('forum.threads.show', $thread) }}" wire:navigate
+                   wire:key="thread-{{ $thread->id }}"
+                   class="block p-4 hover:bg-gray-50 dark:hover:bg-gray-700/50">
+                    <div class="flex flex-wrap items-center gap-2 text-xs text-gray-500 dark:text-gray-400">
+                        <span>{{ $thread->module->name }}</span>
+                        @unless ($thread->isVisible())
+                            <span class="px-2 py-0.5 rounded-full {{ $thread->isHidden() ? 'bg-red-100 text-red-800' : 'bg-yellow-100 text-yellow-800' }}">
+                                {{ $thread->status->label() }}
+                            </span>
+                        @endunless
+                    </div>
+                    <p class="mt-1 font-medium text-gray-900 dark:text-gray-100">{{ $thread->title }}</p>
+                    <div class="mt-1 flex flex-wrap items-center gap-2 text-xs text-gray-500 dark:text-gray-400">
+                        <span>Par {{ $thread->author->name }}</span>
+                        <span>· {{ $thread->created_at->diffForHumans() }}</span>
+                        @foreach ($thread->tags as $tag)
+                            <span class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-700">#{{ $tag->name }}</span>
+                        @endforeach
+                    </div>
+                </a>
+            @empty
+                <p class="p-6 text-center text-gray-500 dark:text-gray-400">Aucun sujet trouvé.</p>
+            @endforelse
+        </div>
+
+        {{ $threads->links() }}
+    </div>
+</div>
+
+===== FILE: resources/views/livewire/thread-show.blade.php =====
+<div class="py-8">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+
+        <a href="{{ route('forum.index') }}" wire:navigate class="text-sm text-indigo-600 hover:underline">
+            ← Retour aux sujets
+        </a>
+
+        @if ($notice)
+            <div class="p-3 rounded-md bg-green-50 text-green-800 text-sm">{{ $notice }}</div>
+        @endif
+
+        {{-- Le sujet --}}
+        <div class="bg-white dark:bg-gray-800 shadow-sm rounded-lg p-6 space-y-4">
+            @php
+                $badge = match ($thread->status) {
+                    \App\Enums\ThreadStatus::Visible => 'bg-green-100 text-green-800',
+                    \App\Enums\ThreadStatus::Hidden => 'bg-red-100 text-red-800',
+                    \App\Enums\ThreadStatus::Locked => 'bg-yellow-100 text-yellow-800',
+                };
+            @endphp
+
+            <div class="flex flex-wrap items-center gap-2 text-sm text-gray-500 dark:text-gray-400">
+                <span>{{ $thread->module->name }}</span>
+                <span class="px-2 py-0.5 rounded-full text-xs {{ $badge }}">{{ $thread->status->label() }}</span>
+            </div>
+
+            <h1 class="text-2xl font-semibold text-gray-900 dark:text-gray-100">{{ $thread->title }}</h1>
+            <p class="whitespace-pre-line text-gray-800 dark:text-gray-200">{{ $thread->body }}</p>
+
+            <div class="flex flex-wrap items-center gap-2 text-sm text-gray-500 dark:text-gray-400">
+                <span>Par {{ $thread->author->name }} · {{ $thread->created_at->diffForHumans() }}</span>
+                @foreach ($thread->tags as $tag)
+                    <span class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 text-xs">#{{ $tag->name }}</span>
+                @endforeach
+            </div>
+
+            <div class="flex flex-wrap items-start gap-3 pt-2">
+                @can('follow', $thread)
+                    <button type="button" wire:click="toggleFollow"
+                            class="px-3 py-1.5 text-sm rounded-md border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700">
+                        {{ $isFollowing ? 'Ne plus suivre' : 'Suivre ce sujet' }}
+                    </button>
+                @endcan
+
+                @can('report', $thread)
+                    @if ($hasReported)
+                        <span class="px-3 py-1.5 text-sm text-gray-500 dark:text-gray-400">Vous avez déjà signalé ce sujet.</span>
+                    @else
+                        <div x-data="{ open: false }">
+                            <button type="button" @click="open = !open"
+                                    class="px-3 py-1.5 text-sm rounded-md border border-red-300 text-red-700 hover:bg-red-50">
+                                Signaler
+                            </button>
+                            <form x-show="open" style="display: none;" wire:submit="report" class="mt-3 space-y-2">
+                                <textarea wire:model="reason" rows="3" placeholder="Pourquoi signalez-vous ce sujet ?"
+                                          class="w-full rounded-md border-gray-300 shadow-sm dark:bg-gray-900 dark:text-gray-100 dark:border-gray-700"></textarea>
+                                @error('reason') <p class="text-sm text-red-600">{{ $message }}</p> @enderror
+                                <button type="submit" class="px-3 py-1.5 text-sm rounded-md bg-red-600 text-white hover:bg-red-500">
+                                    Envoyer le signalement
+                                </button>
+                            </form>
+                        </div>
+                    @endif
+                @endcan
+            </div>
+        </div>
+
+        {{-- Modération --}}
+        @can('moderate', $thread)
+            @php
+                $labels = [
+                    'masque' => 'Masquer',
+                    'verrouille' => 'Verrouiller',
+                    'visible' => $thread->isLocked() ? 'Déverrouiller' : 'Rendre visible',
+                ];
+            @endphp
+            <div class="bg-white dark:bg-gray-800 shadow-sm rounded-lg p-4 border-l-4 border-indigo-500">
+                <p class="text-sm font-medium text-gray-900 dark:text-gray-100">Modération</p>
+                <div class="mt-2 flex flex-wrap gap-2">
+                    @foreach ($thread->status->allowedTransitions() as $to)
+                        <button type="button" wire:click="changeStatus('{{ $to->value }}')"
+                                class="px-3 py-1.5 text-sm rounded-md bg-indigo-600 text-white hover:bg-indigo-500">
+                            {{ $labels[$to->value] }}
+                        </button>
+                    @endforeach
+                </div>
+                @error('status') <p class="mt-2 text-sm text-red-600">{{ $message }}</p> @enderror
+            </div>
+        @endcan
+
+        {{-- Les réponses --}}
+        <h2 class="text-lg font-semibold text-gray-900 dark:text-gray-100">
+            {{ $replies->count() }} réponse(s)
+        </h2>
+
+        @foreach ($replies as $reply)
+            <div wire:key="reply-{{ $reply->id }}"
+                 class="bg-white dark:bg-gray-800 shadow-sm rounded-lg p-4 flex gap-4 {{ $reply->is_best ? 'ring-2 ring-green-500' : '' }}">
+
+                {{-- Votes --}}
+                <div class="flex flex-col items-center text-gray-400">
+                    @can('vote', $reply)
+                        <button type="button" wire:click="vote({{ $reply->id }}, 1)" title="Utile"
+                                class="{{ (int) ($myVotes[$reply->id] ?? 0) === 1 ? 'text-green-600' : '' }} hover:text-green-600">▲</button>
+                    @endcan
+
+                    <span class="text-lg font-semibold text-gray-800 dark:text-gray-100">{{ (int) ($reply->score ?? 0) }}</span>
+
+                    @can('vote', $reply)
+                        <button type="button" wire:click="vote({{ $reply->id }}, -1)" title="Pas utile"
+                                class="{{ (int) ($myVotes[$reply->id] ?? 0) === -1 ? 'text-red-600' : '' }} hover:text-red-600">▼</button>
+                    @endcan
+                </div>
+
+                <div class="flex-1 space-y-2">
+                    @if ($reply->is_best)
+                        <span class="inline-block px-2 py-0.5 text-xs rounded-full bg-green-100 text-green-800">
+                            ✔ Meilleure réponse
+                        </span>
+                    @endif
+
+                    <p class="whitespace-pre-line text-gray-800 dark:text-gray-200">{{ $reply->body }}</p>
+
+                    <div class="flex flex-wrap items-center gap-3 text-xs text-gray-500 dark:text-gray-400">
+                        <span>Par {{ $reply->author->name }} · {{ $reply->created_at->diffForHumans() }}</span>
+
+                        @can('markBestReply', $thread)
+                            <button type="button" wire:click="markBest({{ $reply->id }})" class="text-green-700 hover:underline">
+                                {{ $reply->is_best ? 'Retirer « meilleure réponse »' : 'Marquer comme meilleure réponse' }}
+                            </button>
+                        @endcan
+                    </div>
+                </div>
+            </div>
+        @endforeach
+
+        {{-- Répondre --}}
+        @can('reply', $thread)
+            <form wire:submit="addReply" class="bg-white dark:bg-gray-800 shadow-sm rounded-lg p-6 space-y-3">
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Votre réponse</label>
+                <textarea wire:model="body" rows="4"
+                          class="w-full rounded-md border-gray-300 shadow-sm dark:bg-gray-900 dark:text-gray-100 dark:border-gray-700"></textarea>
+                @error('body') <p class="text-sm text-red-600">{{ $message }}</p> @enderror
+                <button type="submit" class="px-4 py-2 bg-indigo-600 text-white text-sm rounded-md hover:bg-indigo-500">
+                    Répondre
+                </button>
+            </form>
+        @else
+            @if ($thread->isLocked())
+                <p class="text-sm text-gray-500 dark:text-gray-400">Ce sujet est verrouillé : on ne peut plus répondre.</p>
+            @endif
+        @endcan
+    </div>
+</div>
+
+===== FILE: resources/views/livewire/welcome/navigation.blade.php =====
+<nav class="-mx-3 flex flex-1 justify-end">
+    @auth
+        <a
+            href="{{ url('/dashboard') }}"
+            class="rounded-md px-3 py-2 text-black ring-1 ring-transparent transition hover:text-black/70 focus:outline-none focus-visible:ring-[#FF2D20] dark:text-white dark:hover:text-white/80 dark:focus-visible:ring-white"
+        >
+            Dashboard
+        </a>
+    @else
+        <a
+            href="{{ route('login') }}"
+            class="rounded-md px-3 py-2 text-black ring-1 ring-transparent transition hover:text-black/70 focus:outline-none focus-visible:ring-[#FF2D20] dark:text-white dark:hover:text-white/80 dark:focus-visible:ring-white"
+        >
+            Log in
+        </a>
+
+        @if (Route::has('register'))
+            <a
+                href="{{ route('register') }}"
+                class="rounded-md px-3 py-2 text-black ring-1 ring-transparent transition hover:text-black/70 focus:outline-none focus-visible:ring-[#FF2D20] dark:text-white dark:hover:text-white/80 dark:focus-visible:ring-white"
+            >
+                Register
+            </a>
+        @endif
+    @endauth
+</nav>
