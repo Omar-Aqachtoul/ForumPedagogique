@@ -5,6 +5,7 @@ namespace App\Livewire;
 use App\Models\Module;
 use App\Models\Tag;
 use App\Models\Thread;
+use App\Support\PostThrottle;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
 use Livewire\Attributes\Layout;
@@ -33,6 +34,12 @@ class ThreadCreate extends Component
             'body' => ['required', 'string', 'min:10', 'max:10000'],
             'tagsText' => ['nullable', 'string', 'max:255'],
         ]);
+
+        if (($wait = PostThrottle::hit(auth()->id())) !== null) {
+            $this->addError('title', "Trop de messages en peu de temps. Réessayez dans {$wait} secondes.");
+
+            return null;
+        }
 
         $thread = Thread::create([
             'module_id' => (int) $this->moduleId,

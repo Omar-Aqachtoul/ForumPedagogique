@@ -2,6 +2,7 @@
 
 namespace App\Livewire;
 
+use App\Models\Thread;
 use Livewire\Component;
 
 class NotificationBell extends Component
@@ -32,9 +33,23 @@ class NotificationBell extends Component
     {
         $user = auth()->user();
 
+        $unread = $user->unreadNotifications()->latest()->limit(100)->get();
+
+        // Une seule requête pour tous les sujets concernés
+        $threads = Thread::whereIn('id', $unread->pluck('data.thread_id')->unique())
+            ->get()
+            ->keyBy('id');
+
+        // On ne montre que les notifications dont le sujet est encore visible pour l'utilisateur
+        $visible = $unread->filter(function ($notification) use ($threads, $user) {
+            $thread = $threads->get($notification->data['thread_id']);
+
+            return $thread !== null && $user->can('view', $thread);
+        });
+
         return view('livewire.notification-bell', [
-            'count' => $user->unreadNotifications()->count(),
-            'notifications' => $user->unreadNotifications()->latest()->limit(10)->get(),
+            'count' => $visible->count(),
+            'notifications' => $visible->take(10),
         ]);
     }
 }

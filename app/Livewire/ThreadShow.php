@@ -7,16 +7,20 @@ use App\Models\Reply;
 use App\Models\Thread;
 use App\Models\Vote;
 use App\Notifications\NewReplyNotification;
+use App\Support\PostThrottle;
 use DomainException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Notification;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 
 #[Layout('layouts.app')]
 class ThreadShow extends Component
 {
+    // Verrouillé : le navigateur ne peut pas modifier le sujet (titre, auteur, état...).
+    #[Locked]
     public Thread $thread;
 
     public string $body = '';
@@ -45,6 +49,12 @@ class ThreadShow extends Component
         $this->validate([
             'body' => ['required', 'string', 'min:3', 'max:5000'],
         ]);
+
+        if (($wait = PostThrottle::hit(auth()->id())) !== null) {
+            $this->addError('body', "Trop de messages en peu de temps. Réessayez dans {$wait} secondes.");
+
+            return;
+        }
 
         $reply = $this->thread->replies()->create([
             'user_id' => auth()->id(),

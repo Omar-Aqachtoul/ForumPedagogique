@@ -14,7 +14,7 @@
     </button>
 
     <div x-show="open" style="display: none;"
-         class="absolute right-0 mt-2 w-80 bg-white dark:bg-gray-800 rounded-md shadow-lg ring-1 ring-black ring-opacity-5 z-50">
+         class="absolute right-0 mt-2 w-72 max-w-[90vw] sm:w-80 bg-white dark:bg-gray-800 rounded-md shadow-lg ring-1 ring-black ring-opacity-5 z-50">
         <div class="flex items-center justify-between px-4 py-2 border-b border-gray-200 dark:border-gray-700">
             <span class="text-sm font-medium text-gray-900 dark:text-gray-100">Notifications</span>
             @if ($count > 0)
@@ -39,7 +39,7 @@
                 </button>
             @empty
                 <p class="px-4 py-6 text-center text-sm text-gray-500 dark:text-gray-400">
-                    Aucune nouvelle notification.
+                    No new notifications.
                 </p>
             @endforelse
         </div>

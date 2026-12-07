@@ -1,5 +1,5 @@
 <div class="py-8">
-    <div class="max-w-5xl mx-auto sm:px-6 lg:px-8 space-y-4">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
 
         <h1 class="text-2xl font-semibold text-gray-900 dark:text-gray-100">Gestion des utilisateurs</h1>
 
@@ -10,7 +10,7 @@
         <input type="search" wire:model.live.debounce.400ms="search" placeholder="Rechercher par nom ou e-mail..."
                class="w-full rounded-md border-gray-300 shadow-sm dark:bg-gray-900 dark:text-gray-100 dark:border-gray-700">
 
-        <div class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg overflow-x-auto">
+        <div class="bg-white dark:bg-gray-800 shadow-sm rounded-lg overflow-x-auto">
             <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
                 <thead>
                     <tr class="text-left text-xs uppercase text-gray-500 dark:text-gray-400">

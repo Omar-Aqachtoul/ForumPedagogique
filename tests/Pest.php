@@ -18,18 +18,23 @@ function userWithRole(Role $role = Role::Student): User
 function makeThread(
     ?User $author = null,
     ThreadStatus $status = ThreadStatus::Visible,
-    string $title = 'Question de test',
+    string $title = 'Test question',
 ): Thread {
-    $module = Module::firstOrCreate(['slug' => 'maths'], ['name' => 'Mathématiques']);
+    $module = Module::firstOrCreate(
+        ['slug' => 'mathematics'],
+        ['name' => 'Mathematics']
+    );
 
     $thread = Thread::create([
         'module_id' => $module->id,
         'user_id' => ($author ?? userWithRole())->id,
         'title' => $title,
-        'body' => 'Un texte assez long pour le test.',
+        'body' => 'This is a sufficiently long test message.',
     ]);
 
-    return $thread->forceFill(['status' => $status])->save() ? $thread : $thread;
+    $thread->forceFill(['status' => $status])->save();
+
+    return $thread;
 }
 
 function makeReply(Thread $thread, ?User $author = null): Reply
@@ -37,7 +42,7 @@ function makeReply(Thread $thread, ?User $author = null): Reply
     return Reply::create([
         'thread_id' => $thread->id,
         'user_id' => ($author ?? userWithRole())->id,
-        'body' => 'Une réponse de test.',
+        'body' => 'This is a test reply.',
     ]);
 }
 

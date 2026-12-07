@@ -21,7 +21,7 @@ it("notifie ceux qui suivent le sujet quand quelqu'un répond", function () {
     $notification = $follower->unreadNotifications()->first();
 
     expect($follower->unreadNotifications()->count())->toBe(1)
-        ->and($notification->data['thread_title'])->toBe('Question de test')
+        ->and($notification->data['thread_title'])->toBe('Test question')
         ->and($notification->data['replier_name'])->toBe($replier->name);
 });
 

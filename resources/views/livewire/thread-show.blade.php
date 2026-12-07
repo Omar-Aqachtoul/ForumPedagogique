@@ -1,5 +1,5 @@
 <div class="py-8">
-    <div class="max-w-4xl mx-auto sm:px-6 lg:px-8 space-y-6">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
 
         <a href="{{ route('forum.index') }}" wire:navigate class="text-sm text-indigo-600 hover:underline">
             ← Retour aux sujets
@@ -10,7 +10,7 @@
         @endif
 
         {{-- Le sujet --}}
-        <div class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg p-6 space-y-4">
+        <div class="bg-white dark:bg-gray-800 shadow-sm rounded-lg p-6 space-y-4">
             @php
                 $badge = match ($thread->status) {
                     \App\Enums\ThreadStatus::Visible => 'bg-green-100 text-green-800',
@@ -74,7 +74,7 @@
                     'visible' => $thread->isLocked() ? 'Déverrouiller' : 'Rendre visible',
                 ];
             @endphp
-            <div class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg p-4 border-l-4 border-indigo-500">
+            <div class="bg-white dark:bg-gray-800 shadow-sm rounded-lg p-4 border-l-4 border-indigo-500">
                 <p class="text-sm font-medium text-gray-900 dark:text-gray-100">Modération</p>
                 <div class="mt-2 flex flex-wrap gap-2">
                     @foreach ($thread->status->allowedTransitions() as $to)
@@ -95,7 +95,7 @@
 
         @foreach ($replies as $reply)
             <div wire:key="reply-{{ $reply->id }}"
-                 class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg p-4 flex gap-4 {{ $reply->is_best ? 'ring-2 ring-green-500' : '' }}">
+                 class="bg-white dark:bg-gray-800 shadow-sm rounded-lg p-4 flex gap-4 {{ $reply->is_best ? 'ring-2 ring-green-500' : '' }}">
 
                 {{-- Votes --}}
                 <div class="flex flex-col items-center text-gray-400">
@@ -136,7 +136,7 @@
 
         {{-- Répondre --}}
         @can('reply', $thread)
-            <form wire:submit="addReply" class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg p-6 space-y-3">
+            <form wire:submit="addReply" class="bg-white dark:bg-gray-800 shadow-sm rounded-lg p-6 space-y-3">
                 <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Votre réponse</label>
                 <textarea wire:model="body" rows="4"
                           class="w-full rounded-md border-gray-300 shadow-sm dark:bg-gray-900 dark:text-gray-100 dark:border-gray-700"></textarea>

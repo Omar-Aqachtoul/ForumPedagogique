@@ -1,9 +1,9 @@
 <div class="py-8">
-    <div class="max-w-4xl mx-auto sm:px-6 lg:px-8 space-y-6">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
 
         <h1 class="text-2xl font-semibold text-gray-900 dark:text-gray-100">Gestion des modules</h1>
 
-        <form wire:submit="addModule" class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg p-6 space-y-3">
+        <form wire:submit="addModule" class="bg-white dark:bg-gray-800 shadow-sm rounded-lg p-6 space-y-3">
             <h2 class="text-lg font-medium text-gray-900 dark:text-gray-100">Nouveau module</h2>
 
             <div>
@@ -27,7 +27,7 @@
             <div class="p-3 rounded-md bg-red-50 text-red-800 text-sm">{{ $message }}</div>
         @enderror
 
-        <div class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg divide-y divide-gray-200 dark:divide-gray-700">
+        <div class="bg-white dark:bg-gray-800 shadow-sm rounded-lg divide-y divide-gray-200 dark:divide-gray-700">
             @forelse ($modules as $module)
                 <div wire:key="module-{{ $module->id }}" class="p-4">
                     @if ($editingId === $module->id)
