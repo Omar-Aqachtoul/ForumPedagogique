@@ -1,0 +1,410 @@
+
+===== FILE: app/Livewire/AdminModules.php =====
+<?php
+
+namespace App\Livewire;
+
+use App\Models\Module;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Str;
+use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
+use Livewire\Component;
+
+#[Layout('layouts.app')]
+class AdminModules extends Component
+{
+    public string $name = '';
+
+    public string $description = '';
+
+    #[Locked]
+    public ?int $editingId = null;
+
+    public string $editName = '';
+
+    public string $editDescription = '';
+
+    public function mount(): void
+    {
+        Gate::authorize('create', Module::class);
+    }
+
+    public function hydrate(): void
+    {
+        Gate::authorize('create', Module::class);
+    }
+
+    public function addModule(): void
+    {
+        Gate::authorize('create', Module::class);
+
+        $this->validate([
+            'name' => ['required', 'string', 'min:2', 'max:100'],
+            'description' => ['nullable', 'string', 'max:500'],
+        ]);
+
+        $slug = Str::slug($this->name);
+
+        if ($slug === '' || Module::where('slug', $slug)->exists()) {
+            $this->addError('name', 'Ce nom est invalide ou existe déjà.');
+
+            return;
+        }
+
+        Module::create([
+            'name' => trim($this->name),
+            'slug' => $slug,
+            'description' => $this->description !== '' ? $this->description : null,
+        ]);
+
+        $this->reset('name', 'description');
+    }
+
+    public function startEdit(int $id): void
+    {
+        $module = Module::findOrFail($id);
+        Gate::authorize('update', $module);
+
+        $this->editingId = $module->id;
+        $this->editName = $module->name;
+        $this->editDescription = (string) $module->description;
+    }
+
+    public function cancelEdit(): void
+    {
+        $this->reset('editingId', 'editName', 'editDescription');
+    }
+
+    public function saveEdit(): void
+    {
+        $module = Module::findOrFail($this->editingId);
+        Gate::authorize('update', $module);
+
+        $this->validate([
+            'editName' => ['required', 'string', 'min:2', 'max:100'],
+            'editDescription' => ['nullable', 'string', 'max:500'],
+        ]);
+
+        $module->update([
+            'name' => trim($this->editName),
+            'description' => $this->editDescription !== '' ? $this->editDescription : null,
+        ]);
+
+        $this->cancelEdit();
+    }
+
+    public function removeModule(int $id): void
+    {
+        $module = Module::withCount('threads')->findOrFail($id);
+        Gate::authorize('delete', $module);
+
+        if ($module->threads_count > 0) {
+            $this->addError(
+                'remove',
+                "Impossible de supprimer « {$module->name} » : il contient {$module->threads_count} sujet(s)."
+            );
+
+            return;
+        }
+
+        $module->delete();
+    }
+
+    public function render()
+    {
+        return view('livewire.admin-modules', [
+            'modules' => Module::withCount('threads')->orderBy('name')->get(),
+        ]);
+    }
+}
+
+===== FILE: app/Livewire/AdminUsers.php =====
+<?php
+
+namespace App\Livewire;
+
+use App\Enums\Role;
+use App\Models\User;
+use Illuminate\Support\Facades\Gate;
+use Livewire\Attributes\Layout;
+use Livewire\Attributes\Url;
+use Livewire\Component;
+use Livewire\WithPagination;
+
+#[Layout('layouts.app')]
+class AdminUsers extends Component
+{
+    use WithPagination;
+
+    #[Url(as: 'q')]
+    public string $search = '';
+
+    public string $notice = '';
+
+    public function mount(): void
+    {
+        Gate::authorize('viewAny', User::class);
+    }
+
+    public function hydrate(): void
+    {
+        Gate::authorize('viewAny', User::class);
+    }
+
+    public function updatingSearch(): void
+    {
+        $this->resetPage();
+    }
+
+    public function changeRole(int $userId, string $role): void
+    {
+        $target = User::findOrFail($userId);
+
+        Gate::authorize('updateRole', $target);
+
+        $newRole = Role::tryFrom($role);
+        abort_if($newRole === null, 422);
+
+        $target->forceFill(['role' => $newRole])->save();
+
+        $this->notice = "Le rôle de {$target->name} est maintenant : {$newRole->label()}.";
+    }
+
+    public function render()
+    {
+        $term = trim($this->search);
+
+        return view('livewire.admin-users', [
+            'roles' => Role::cases(),
+            'users' => User::query()
+                ->when($term !== '', fn ($q) => $q->where(
+                    fn ($q) => $q->where('name', 'like', "%{$term}%")->orWhere('email', 'like', "%{$term}%")
+                ))
+                ->orderBy('name')
+                ->paginate(15),
+        ]);
+    }
+}
+
+===== FILE: app/Livewire/ReportList.php =====
+<?php
+
+namespace App\Livewire;
+
+use App\Models\Report;
+use App\Models\Thread;
+use Illuminate\Support\Facades\Gate;
+use Livewire\Attributes\Layout;
+use Livewire\Component;
+use Livewire\WithPagination;
+
+#[Layout('layouts.app')]
+class ReportList extends Component
+{
+    use WithPagination;
+
+    public function mount(): void
+    {
+        Gate::authorize('viewReports', Thread::class);
+    }
+
+    public function hydrate(): void
+    {
+        Gate::authorize('viewReports', Thread::class);
+    }
+
+    public function resolve(int $reportId): void
+    {
+        Gate::authorize('viewReports', Thread::class);
+
+        $report = Report::whereNull('resolved_at')->findOrFail($reportId);
+        $report->resolve(auth()->user());
+    }
+
+    public function render()
+    {
+        return view('livewire.report-list', [
+            'reports' => Report::whereNull('resolved_at')
+                ->with(['thread.module', 'reporter'])
+                ->latest()
+                ->paginate(10),
+        ]);
+    }
+}
+
+===== FILE: resources/views/livewire/admin-modules.blade.php =====
+<div class="py-8">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+
+        <h1 class="text-2xl font-semibold text-gray-900 dark:text-gray-100">Gestion des modules</h1>
+
+        <form wire:submit="addModule" class="bg-white dark:bg-gray-800 shadow-sm rounded-lg p-6 space-y-3">
+            <h2 class="text-lg font-medium text-gray-900 dark:text-gray-100">Nouveau module</h2>
+
+            <div>
+                <input type="text" wire:model="name" placeholder="Nom du module"
+                       class="w-full rounded-md border-gray-300 shadow-sm dark:bg-gray-900 dark:text-gray-100 dark:border-gray-700">
+                @error('name') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
+            </div>
+
+            <div>
+                <input type="text" wire:model="description" placeholder="Description (facultatif)"
+                       class="w-full rounded-md border-gray-300 shadow-sm dark:bg-gray-900 dark:text-gray-100 dark:border-gray-700">
+                @error('description') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
+            </div>
+
+            <button type="submit" class="px-4 py-2 bg-indigo-600 text-white text-sm rounded-md hover:bg-indigo-500">
+                Ajouter
+            </button>
+        </form>
+
+        @error('remove')
+            <div class="p-3 rounded-md bg-red-50 text-red-800 text-sm">{{ $message }}</div>
+        @enderror
+
+        <div class="bg-white dark:bg-gray-800 shadow-sm rounded-lg divide-y divide-gray-200 dark:divide-gray-700">
+            @forelse ($modules as $module)
+                <div wire:key="module-{{ $module->id }}" class="p-4">
+                    @if ($editingId === $module->id)
+                        <form wire:submit="saveEdit" class="space-y-2">
+                            <input type="text" wire:model="editName"
+                                   class="w-full rounded-md border-gray-300 shadow-sm dark:bg-gray-900 dark:text-gray-100 dark:border-gray-700">
+                            @error('editName') <p class="text-sm text-red-600">{{ $message }}</p> @enderror
+
+                            <input type="text" wire:model="editDescription" placeholder="Description (facultatif)"
+                                   class="w-full rounded-md border-gray-300 shadow-sm dark:bg-gray-900 dark:text-gray-100 dark:border-gray-700">
+                            @error('editDescription') <p class="text-sm text-red-600">{{ $message }}</p> @enderror
+
+                            <div class="flex gap-2">
+                                <button type="submit" class="px-3 py-1.5 text-sm rounded-md bg-indigo-600 text-white hover:bg-indigo-500">
+                                    Enregistrer
+                                </button>
+                                <button type="button" wire:click="cancelEdit"
+                                        class="px-3 py-1.5 text-sm rounded-md border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200">
+                                    Annuler
+                                </button>
+                            </div>
+                        </form>
+                    @else
+                        <div class="flex items-center justify-between gap-4">
+                            <div>
+                                <p class="font-medium text-gray-900 dark:text-gray-100">{{ $module->name }}</p>
+                                <p class="text-sm text-gray-500 dark:text-gray-400">
+                                    {{ $module->description }} {{ $module->description ? '·' : '' }} {{ $module->threads_count }} sujet(s)
+                                </p>
+                            </div>
+                            <div class="flex gap-2">
+                                <button type="button" wire:click="startEdit({{ $module->id }})"
+                                        class="px-3 py-1.5 text-sm rounded-md border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700">
+                                    Modifier
+                                </button>
+                                <button type="button" wire:click="removeModule({{ $module->id }})"
+                                        wire:confirm="Supprimer ce module ?"
+                                        class="px-3 py-1.5 text-sm rounded-md border border-red-300 text-red-700 hover:bg-red-50">
+                                    Supprimer
+                                </button>
+                            </div>
+                        </div>
+                    @endif
+                </div>
+            @empty
+                <p class="p-6 text-center text-gray-500 dark:text-gray-400">Aucun module.</p>
+            @endforelse
+        </div>
+    </div>
+</div>
+
+===== FILE: resources/views/livewire/admin-users.blade.php =====
+<div class="py-8">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
+
+        <h1 class="text-2xl font-semibold text-gray-900 dark:text-gray-100">Gestion des utilisateurs</h1>
+
+        @if ($notice)
+            <div class="p-3 rounded-md bg-green-50 text-green-800 text-sm">{{ $notice }}</div>
+        @endif
+
+        <input type="search" wire:model.live.debounce.400ms="search" placeholder="Rechercher par nom ou e-mail..."
+               class="w-full rounded-md border-gray-300 shadow-sm dark:bg-gray-900 dark:text-gray-100 dark:border-gray-700">
+
+        <div class="bg-white dark:bg-gray-800 shadow-sm rounded-lg overflow-x-auto">
+            <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
+                <thead>
+                    <tr class="text-left text-xs uppercase text-gray-500 dark:text-gray-400">
+                        <th class="px-4 py-3">Nom</th>
+                        <th class="px-4 py-3">E-mail</th>
+                        <th class="px-4 py-3">Rôle</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-200 dark:divide-gray-700 text-sm text-gray-800 dark:text-gray-200">
+                    @foreach ($users as $user)
+                        <tr wire:key="user-{{ $user->id }}">
+                            <td class="px-4 py-3">{{ $user->name }}</td>
+                            <td class="px-4 py-3">{{ $user->email }}</td>
+                            <td class="px-4 py-3">
+                                <select wire:change="changeRole({{ $user->id }}, $event.target.value)"
+                                        @cannot('updateRole', $user) disabled @endcannot
+                                        class="rounded-md border-gray-300 shadow-sm text-sm dark:bg-gray-900 dark:text-gray-100 dark:border-gray-700">
+                                    @foreach ($roles as $role)
+                                        <option value="{{ $role->value }}" @selected($user->role === $role)>
+                                            {{ $role->label() }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                                @cannot('updateRole', $user)
+                                    <span class="ms-2 text-xs text-gray-500 dark:text-gray-400">(vous)</span>
+                                @endcannot
+                            </td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+
+        {{ $users->links() }}
+    </div>
+</div>
+
+===== FILE: resources/views/livewire/report-list.blade.php =====
+<div class="py-8">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
+
+        <h1 class="text-2xl font-semibold text-gray-900 dark:text-gray-100">Signalements à traiter</h1>
+
+        <div class="bg-white dark:bg-gray-800 shadow-sm rounded-lg divide-y divide-gray-200 dark:divide-gray-700">
+            @forelse ($reports as $report)
+                <div wire:key="report-{{ $report->id }}" class="p-4 space-y-2">
+                    <div class="flex flex-wrap items-center gap-2 text-xs text-gray-500 dark:text-gray-400">
+                        <span>{{ $report->thread->module->name }}</span>
+                        <span class="px-2 py-0.5 rounded-full
+                            {{ $report->thread->isHidden() ? 'bg-red-100 text-red-800' : ($report->thread->isLocked() ? 'bg-yellow-100 text-yellow-800' : 'bg-green-100 text-green-800') }}">
+                            {{ $report->thread->status->label() }}
+                        </span>
+                    </div>
+
+                    <a href="{{ route('forum.threads.show', $report->thread) }}" wire:navigate
+                       class="block font-medium text-indigo-600 hover:underline">
+                        {{ $report->thread->title }}
+                    </a>
+
+                    <p class="whitespace-pre-line text-sm text-gray-800 dark:text-gray-200">{{ $report->reason }}</p>
+
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-xs text-gray-500 dark:text-gray-400">
+                            Signalé par {{ $report->reporter->name }} · {{ $report->created_at->diffForHumans() }}
+                        </span>
+                        <button type="button" wire:click="resolve({{ $report->id }})"
+                                class="px-3 py-1.5 text-sm rounded-md bg-indigo-600 text-white hover:bg-indigo-500">
+                            Marquer comme traité
+                        </button>
+                    </div>
+                </div>
+            @empty
+                <p class="p-6 text-center text-gray-500 dark:text-gray-400">Aucun signalement en attente.</p>
+            @endforelse
+        </div>
+
+        {{ $reports->links() }}
+    </div>
+</div>
