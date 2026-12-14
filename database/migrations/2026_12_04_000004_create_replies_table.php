@@ -20,7 +20,7 @@ return new class extends Migration
             // (MySQL accepte plusieurs NULL dans un index unique.)
             $table->unsignedBigInteger('best_of_thread_id')
                 ->nullable()
-                ->storedAs('CASE WHEN is_best = 1 THEN thread_id ELSE NULL END')
+                ->virtualAs('CASE WHEN is_best = 1 THEN thread_id ELSE NULL END')
                 ->unique();
 
             $table->timestamps();
